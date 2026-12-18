@@ -1,0 +1,19 @@
+{
+ "id":"speedcam_logo_lab","title":"Logo Lab","vendor":"skalitov-bit","version":"0.1.12",
+ "loggingId":"SCLG","description":"Native RHMI logo menu and DKOMBI4 overlay for PANEL 0x105 / 0x103",
+ "requires":{"cluster-render":"0.5.7","speedcam-cluster":"0.1.1"},
+ "screens":[
+  {"name":"MAIN","kind":"canvas","title":"Logo Lab","buttons":[
+   ["SERIES_OPEN","Серия"],["LOGO_OPEN","Логотип"],["POSITION_OPEN","Положение"],["TOGGLE","Показ"],
+   ["SAVE","Сохранить"],["UNDO","Отменить"],["DIAG_OPEN","Графика"]]},
+  {"name":"POSITION","kind":"canvas","title":"Положение логотипа","buttons":[
+   ["LEFT","Влево"],["RIGHT","Вправо"],["UP","Вверх"],["DOWN","Вниз"],["STEP","Шаг"],
+   ["CENTER","Сброс"],["POS_SAVE","Сохранить"],["POS_CANCEL","Отмена"]]},
+  {"name":"DIAG","kind":"menu","title":"Графика Logo Lab","items":[
+   ["button","RETRY","Обновить изображение"],["text","MODE","BMW RHMI / PNG"],
+   ["text","PNG_STATUS","PNG"],["text","PANEL_STATUS","PANEL"],
+   ["text","LAST_ERROR","Ошибки"],["button","DIAG_BACK","Назад"]]}
+ ],
+ "signals":{"de.bmw.infotainment.vehicle.Vehicle2":{"_optional":"Motion lock during setup","statusCarSpeed2":"rs"}},
+ "settings":[],"config":{},"mguAppStartType":"autostart","maxDiskUsage":16777216,"memoryKB":196608
+}
