@@ -22,7 +22,7 @@ function previewPosition(item,w,h,p){
 function screen(editor){
  let gauges=null;
  const memo={};
- function render(name){
+ function render(){
   const v=editor.view(),cv=new Canvas(1600,520).clear('#04070bc4');
   cv.gradientRect(0,0,1600,520,[[0,'#2c415638'],[.46,'#15253816'],[1,'#00020732']]);
   function label(str,x,y,px,c,max,align,bold){
@@ -74,7 +74,7 @@ function screen(editor){
    }
    cv.blit({w,h,d:memo[i].data},Math.round(x-w/2),Math.round(y-h/2));
   }
-  const movingBadge=name==='POSITION',p=v.pos,a=v.item,{w,h}=v.size;
+  const movingBadge=v.positioning,p=v.pos,a=v.item,{w,h}=v.size;
   heading(18,1040,'Приборная панель',w+' × '+h);
   heading(1086,496,movingBadge?'Положение':'Логотип',v.info.sz?'0x'+v.info.sz.slot.toString(16):'АВТО');
   const scale=Math.min(1040/w,390/h),ww=Math.round(scale*w),hh=Math.round(scale*h);

@@ -4,7 +4,7 @@ Choose from 70 instrument cluster logos and fine-tune the position of each one u
 
 [Latest release](https://github.com/skalitov-bit/logo-lab/releases/latest) · [MGU Store catalog](https://github.com/skalitov-bit/logo-lab/releases/tag/catalog) · [Русская инструкция](README_RU.txt)
 
-![Logo Lab menu](https://github.com/skalitov-bit/logo-lab/releases/download/speedcam_logo_lab%400.1.12/menu.png)
+![Logo Lab menu](https://github.com/skalitov-bit/logo-lab/releases/download/speedcam_logo_lab%400.1.13/menu.png)
 
 ## Install or update
 
@@ -14,9 +14,11 @@ Choose from 70 instrument cluster logos and fine-tune the position of each one u
 
 ## Choose a logo
 
-Park in P and make sure all vehicle warnings remain visible. Choose a series with «Серия», select a logo with «Логотип» and adjust its position with «Положение». Use «Показ» to show or hide it. Starting with 0.1.12, each press saves the logo, position and visibility without opening a confirmation dialog. Use «Сохранить» to save edits without changing visibility.
+Park in P and make sure all vehicle warnings remain visible. Choose a series with «Серия» and a logo with «Логотип» in the native BMW lists. Press «Положение» to adjust the logo directly on the main screen. The bottom bar switches to the movement controls. Press «Шаг» to change the step size or «Сброс» to restore the default position. Press «Сохранить» to save, or «Отменить» to undo the movements while keeping the selected logo in preview.
 
-The preview shows placement within the cluster outline. The displayed coordinates refer to the instrument cluster. Logo Lab reuses an active 0x105 or 0x103 slot and supports automatic selection when parked. Actual output depends on the vehicle and its configuration. Version 0.1.12 was bench tested with simulated MGU services. In-car testing is pending.
+Use «Показ» to show or hide the logo. Each press saves the logo, position and visibility.
+
+The preview shows placement within the cluster outline. The displayed coordinates refer to the instrument cluster. Logo Lab reuses an active 0x105 or 0x103 slot and supports automatic selection when parked. Actual output depends on the vehicle and its configuration. Version 0.1.13 was bench tested with simulated MGU services. In-car testing is pending.
 
 ## Project files
 

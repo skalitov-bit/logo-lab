@@ -3,13 +3,32 @@ const fs=require('fs'),path=require('path');
 const {groups,byGroup}=require('./logos');
 const {screen}=require('./ui');
 
+function buttonVisible(main,id,positioning){
+ return main.sharedButtons.includes(id)||main.positionButtons.includes(id)===positioning;
+}
+
 // BMW handles focus, hit testing, scrolling and knob input. No frame timer.
 function graphics(ctx,edit){
  const ui=ctx.ui,page=screen(edit),history=[];
+ const mainScreen=ctx.spec.screens.find(s=>s.name==='MAIN');
+ const switchable=mainScreen.buttons.map(b=>b[0]).filter(id=>!mainScreen.sharedButtons.includes(id));
  const children=ctx.spec.screens.filter(s=>s.name!=='MAIN').map(s=>s.name);
  const stats={mode:'RHMI/PNG',uploads:0,failures:0,ms:0,error:'',actions:0};
  let current=null,pending=null,transition=null,scheduled=null,busy=false,closed=false;
- let lastKey='',retryCount=0,epoch=0;
+ let lastKey='',retryCount=0,epoch=0,barMode=false;
+ async function setBar(positioning){
+  // The XML already starts in normal mode. Only switch on entry and exit.
+  // Keep Save and Undo reachable even if RHMI rejects a property change.
+  barMode=null;
+  const results=await Promise.all(switchable.map(id=>{
+   const on=buttonVisible(mainScreen,id,positioning);
+   const change=Promise.resolve().then(()=>ui.comp(id).setProperty('Visible',on?1:0,'UInt'));
+   return ui._try('visible '+id,change.then(()=>true));
+  }));
+  const failed=results.findIndex(ok=>ok!==true);
+  if(failed>=0)throw Error('RHMI visibility failed: '+switchable[failed]);
+  barMode=positioning;
+ }
  function visible(){
   return children.find(n=>ui.isVisible(n))||(ui.isVisible('MAIN')?'MAIN':null);
  }
@@ -44,21 +63,25 @@ function graphics(ctx,edit){
   ]);
  }
  function key(v){
-  return JSON.stringify([current,v.item.id,v.group,v.enabled,v.dirty,v.step,v.warning,v.moving,
+  return JSON.stringify([current,v.positioning,v.item.id,v.group,v.enabled,v.dirty,v.step,v.warning,v.moving,
    v.info.sz,v.info.mode,v.pos.x,v.pos.y]);
  }
  async function draw(){
   scheduled=null;
   if(!focused()||busy)return;
   const name=current,stamp=epoch,v=edit.view(),id=key(v);
-  if(lastKey===id)return;
-  if(!['MAIN','POSITION','DIAG'].includes(name))return;
+  if(lastKey===id&&(name!=='MAIN'||barMode===v.positioning))return;
+  if(!['MAIN','DIAG'].includes(name))return;
   busy=true;
   const start=Date.now();
   try{
    if(name==='DIAG')await diagnostic(v);
    else{
-    const cv=page.render(name);
+    if(barMode!==v.positioning){
+     await setBar(v.positioning);
+     if(stamp!==epoch||!focused()||id!==key(edit.view()))return;
+    }
+    const cv=page.render();
     // Keep the bottom of the scalable cell clear of the BMW action bar.
     cv.d.fill(0,514*cv.w*4);
     if(await ui.image(name+'_GFX',cv)===false)throw Error('PNG rejected by RHMI');
@@ -85,11 +108,7 @@ function graphics(ctx,edit){
   if(current===next)return;
   const old=current;current=next;
   if(!next)edit.visible(false);
-  else{
-   if(!old)edit.visible(true);
-   // Native Back and the explicit cancel buttons must behave identically.
-   if(old==='POSITION'&&edit.view().positioning)edit.apply('back');
-  }
+  else if(!old)edit.visible(true);
   invalidate();
   if(!next)log('hidden');
  }
@@ -100,7 +119,6 @@ function graphics(ctx,edit){
   transition=setTimeout(()=>{
    pending=null;sync();
    if(current===from){
-    if(target==='POSITION'&&edit.view().positioning)edit.apply('back');
     stats.error='RHMI navigation timeout';log('timeout');invalidate();
    }
   },4000);
@@ -113,31 +131,24 @@ function graphics(ctx,edit){
    return fn(edit.view());
   });
  }
- const main=(id,fn)=>bind('MAIN',id,fn);
+ const main=(id,fn)=>bind('MAIN',id,v=>{
+  // Ignore queued actions from the previous button layout.
+  if(buttonVisible(mainScreen,id,v.positioning))return fn(v);
+ });
  main('SERIES_OPEN',()=>navigate('SERIES'));
  main('LOGO_OPEN',v=>navigate('LOGOS_'+v.group));
  main('DIAG_OPEN',()=>navigate('DIAG'));
  main('SAVE',()=>edit.apply('save'));
- main('UNDO',()=>edit.apply('undo'));
+ main('UNDO',v=>edit.apply(v.positioning?'back':'undo'));
  main('TOGGLE',()=>edit.apply('toggle'));
- main('POSITION_OPEN',()=>{
-  edit.apply('position');
-  if(edit.view().positioning)return navigate('POSITION');
- });
+ main('POSITION_OPEN',()=>edit.apply('position'));
+ mainScreen.positionButtons.forEach(id=>main(id,()=>edit.apply(id.toLowerCase())));
  groups.forEach((_,g)=>{
   bind('SERIES','GROUP_'+g,()=>{edit.apply('series-'+g);return navigate('MAIN');});
   byGroup[g].forEach(a=>bind('LOGOS_'+g,'LOGO_'+a.id.toUpperCase(),v=>{
    if(v.group===g)edit.apply('logo'+a.id);
    return navigate('MAIN');
   }));
- });
- for(const key of ['left','right','up','down','step','center']){
-  bind('POSITION',key.toUpperCase(),v=>{if(v.positioning)edit.apply(key);});
- }
- bind('POSITION','POS_CANCEL',()=>navigate('MAIN'));
- bind('POSITION','POS_SAVE',v=>{
-  if(v.positioning)edit.apply('save');
-  if(!edit.view().positioning)return navigate('MAIN');
  });
  bind('DIAG','DIAG_BACK',()=>navigate('MAIN'));
  bind('DIAG','RETRY',()=>{ui._invalidate();return navigate('MAIN');});
@@ -151,4 +162,4 @@ function graphics(ctx,edit){
  sync();
  return {changed,stats,close(){closed=true;clearTimeout(transition);clearTimeout(scheduled);}};
 }
-module.exports={graphics};
+module.exports={graphics,buttonVisible};

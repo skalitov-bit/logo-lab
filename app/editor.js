@@ -22,6 +22,7 @@ function editor(store,output,refresh){
   if(moving&&!(key==='toggle'&&draft.enabled)){warning='Настройка на стоянке';refresh();return;}
   if(key==='toggle'){save(!draft.enabled);return;}
   if(key==='position'){
+   if(beforePosition)return;
    beforePosition={draft:JSON.parse(JSON.stringify(draft)),dirty};warning='';refresh();return;
   }
   if(key==='back'&&beforePosition){

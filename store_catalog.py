@@ -8,9 +8,9 @@ from urllib.parse import quote
 ROOT = Path(__file__).resolve().parent
 CLUSTER = 'speedcam-cluster'
 NOTES = {
-    'ru': 'Кнопка «Показ» включает и выключает логотип без окна подтверждения. При каждом нажатии сохраняются выбранная эмблема, её положение и состояние показа. 70 эмблем, автовыбор 0x105 или 0x103. Настраивайте на стоянке в P и проверьте видимость предупреждений.',
-    'en': 'Press «Показ» to show or hide the logo without a confirmation dialog. Each press saves the selected logo, its position and visibility. 70 logos and automatic 0x105 or 0x103 selection. Configure while parked in P and check that all warnings remain visible.',
-    'de': 'Mit «Показ» blenden Sie das Logo ohne Rückfrage ein oder aus. Bei jedem Tastendruck werden Logo, Position und Sichtbarkeit gespeichert. 70 Logos und automatische Wahl von 0x105 oder 0x103. Nur im Stand in P einstellen und die Sichtbarkeit aller Warnungen prüfen.'
+    'ru': 'Нажмите «Положение», чтобы перемещать эмблему прямо в главном окне. «Сохранить» записывает координаты, «Отменить» возвращает прежнее положение. Сохранены штатные списки BMW и все 70 эмблем. Настраивайте в P и проверьте видимость предупреждений.',
+    'en': 'Press «Положение» to move the logo on the main screen. Use «Сохранить» to save or «Отменить» to restore the previous position. Native BMW lists and all 70 logos are available. Configure while parked in P and check that all warnings remain visible.',
+    'de': 'Mit «Положение» verschieben Sie das Logo direkt im Hauptmenü. «Сохранить» speichert die Position, «Отменить» stellt die bisherige Position wieder her. Die BMW-Listen und alle 70 Logos bleiben erhalten. Nur im Stand in P einstellen. Warnungen müssen sichtbar bleiben.'
 }
 
 def version(value):
