@@ -1,14 +1,18 @@
 {
- "id":"speedcam_logo_lab","title":"Logo Lab","vendor":"skalitov-bit","version":"0.1.13",
- "loggingId":"SCLG","description":"Native RHMI logo menu and DKOMBI4 overlay for PANEL 0x105 / 0x103",
- "requires":{"cluster-render":"0.5.7","speedcam-cluster":"0.1.1"},
+ "id":"speedcam_logo_lab","title":"Logo Lab","vendor":"skalitov-bit","version":"0.1.14",
+ "loggingId":"SCLG","description":"Native RHMI logo menu and independent DKOMBI4 overlay on 0x105 / 0x103",
+ "requires":{"cluster-render":"0.5.7","speedcam-cluster":"0.1.2"},
  "screens":[
   {"name":"MAIN","kind":"canvas","title":"Logo Lab",
    "positionButtons":["LEFT","RIGHT","UP","DOWN","STEP","CENTER"],
    "sharedButtons":["SAVE","UNDO"],"buttons":[
-   ["SERIES_OPEN","Серия"],["LOGO_OPEN","Логотип"],["POSITION_OPEN","Положение"],["TOGGLE","Показ"],
+   ["SERIES_OPEN","Серия"],["LOGO_OPEN","Логотип"],["POSITION_OPEN","Положение"],["SLOT_OPEN","Слот"],["TOGGLE","Показ"],
    ["LEFT","Влево"],["RIGHT","Вправо"],["UP","Вверх"],["DOWN","Вниз"],["STEP","Шаг"],
    ["CENTER","Сброс"],["SAVE","Сохранить"],["UNDO","Отменить"],["DIAG_OPEN","Графика"]]},
+  {"name":"SLOTS","kind":"menu","title":"Слот логотипа","items":[
+   ["text","SLOT_STATUS","Режим"],["button","SLOT_AUTO","Авто  ·  0x105 → 0x103"],
+   ["button","SLOT_105","Только 0x105"],["button","SLOT_103","Только 0x103"],
+   ["button","SLOT_BACK","Назад"]]},
   {"name":"DIAG","kind":"menu","title":"Графика Logo Lab","items":[
    ["button","RETRY","Обновить изображение"],["text","MODE","BMW RHMI / PNG"],
    ["text","PNG_STATUS","PNG"],["text","PANEL_STATUS","PANEL"],

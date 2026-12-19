@@ -76,7 +76,8 @@ function screen(editor){
   }
   const movingBadge=v.positioning,p=v.pos,a=v.item,{w,h}=v.size;
   heading(18,1040,'Приборная панель',w+' × '+h);
-  heading(1086,496,movingBadge?'Положение':'Логотип',v.info.sz?'0x'+v.info.sz.slot.toString(16):'АВТО');
+  const slot=v.slot==='auto'?'Авто'+(v.info.sz?' / 0x'+v.info.sz.slot.toString(16):''):'0x'+v.slot;
+  heading(1086,496,movingBadge?'Положение':'Логотип',slot);
   const scale=Math.min(1040/w,390/h),ww=Math.round(scale*w),hh=Math.round(scale*h);
   const ox=18+Math.round((1040-ww)/2),oy=70+Math.round((390-hh)/2);
   if(!gauges||gauges.w!==ww||gauges.h!==hh){

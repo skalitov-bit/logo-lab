@@ -8,9 +8,9 @@ from urllib.parse import quote
 ROOT = Path(__file__).resolve().parent
 CLUSTER = 'speedcam-cluster'
 NOTES = {
-    'ru': 'Нажмите «Положение», чтобы перемещать эмблему прямо в главном окне. «Сохранить» записывает координаты, «Отменить» возвращает прежнее положение. Сохранены штатные списки BMW и все 70 эмблем. Настраивайте в P и проверьте видимость предупреждений.',
-    'en': 'Press «Положение» to move the logo on the main screen. Use «Сохранить» to save or «Отменить» to restore the previous position. Native BMW lists and all 70 logos are available. Configure while parked in P and check that all warnings remain visible.',
-    'de': 'Mit «Положение» verschieben Sie das Logo direkt im Hauptmenü. «Сохранить» speichert die Position, «Отменить» stellt die bisherige Position wieder her. Die BMW-Listen und alle 70 Logos bleiben erhalten. Nur im Stand in P einstellen. Warnungen müssen sichtbar bleiben.'
+    'ru': 'В меню «Слот» выберите Авто, 0x105 или 0x103 отдельно от SpeedCAM. Добавлены X5 45E и MANHART. Настраивайте в P и проверьте видимость предупреждений.',
+    'en': 'Choose Auto, 0x105 or 0x103 independently of SpeedCAM in «Слот». Added X5 45E and MANHART. Configure while parked in P and check that warnings remain visible.',
+    'de': 'Unter «Слот» Auto, 0x105 oder 0x103 unabhängig von SpeedCAM wählen. X5 45E und MANHART hinzugefügt. Nur im Stand in P einstellen. Warnungen müssen sichtbar bleiben.'
 }
 
 def version(value):
@@ -18,8 +18,8 @@ def version(value):
 
 def write_catalog(output, spec, base=None):
     app, ver = spec['id'], spec['version']
-    if version(spec['requires'].get(CLUSTER, '0.0.0')) < (0, 1, 1):
-        raise ValueError('Logo Lab requires speedcam-cluster >= 0.1.1')
+    if version(spec['requires'].get(CLUSTER, '0.0.0')) < (0, 1, 2):
+        raise ValueError('Logo Lab requires speedcam-cluster >= 0.1.2')
     tag = app + '@' + ver
     package = output / (tag + '.tgz')
     with tarfile.open(package) as archive:
@@ -47,6 +47,25 @@ def write_catalog(output, spec, base=None):
         catalog = json.loads(base.read_bytes())
         rows = catalog['components']
         service, = [c for c in rows if c['id'] == CLUSTER]
+        if version(service['version']) < version(entry['requires'][CLUSTER]):
+            import sys
+            project = ROOT.parent/'alsa-probe/bmw-speed-camera-warning'
+            sys.path.insert(0,str(project/'tools'))
+            from pack_voice import pack_component
+            folder = project/'native'/CLUSTER
+            manifest = json.loads((folder/'component.json').read_bytes())
+            if manifest['id'] != CLUSTER or manifest['version'] != entry['requires'][CLUSTER]:
+                raise ValueError('Unexpected shared service manifest')
+            packed = pack_component(output, folder, manifest)
+            service.update({k:manifest[k] for k in ('version','requires','description','mguHmi')})
+            service['texts']={lang:{'description':msg} for lang,msg in {
+                'ru':'Раздельный выбор слотов 0x105 и 0x103 для Logo Lab и SpeedCAM. При совпадении слота эмблема и баннер используют общий выход.',
+                'en':'Logo Lab and SpeedCAM can select 0x105 or 0x103 independently. The logo and banner share one output when the slots match.',
+                'de':'Logo Lab und SpeedCAM können 0x105 oder 0x103 unabhängig wählen. Bei gleichem Slot nutzen Logo und Banner einen gemeinsamen Ausgang.'
+            }.items()}
+            service['description']=service['texts']['en']['description']
+            service['artifact']=dict(name=packed.name,size=packed.stat().st_size,
+                sha256=hashlib.sha256(packed.read_bytes()).hexdigest(),url=url+quote(packed.name))
         if (service['kind'] != 'tool' or version(service['version']) < version(entry['requires'][CLUSTER])
                 or 'ID7' not in service['mguHmi'] or not service['artifact'].get('url')):
             raise ValueError('Compatible SpeedCAM Cluster Service missing from base catalog')

@@ -36,7 +36,9 @@ function graphics(ctx,edit){
   return !closed&&current&&current===visible()&&ui.hasFocus(current)&&!pending;
  }
  function log(event){
-  const entry=Object.assign({time:Date.now(),event,screen:current},stats);
+  const v=edit.view();
+  const entry=Object.assign({time:Date.now(),event,screen:current,slotMode:v.slot,
+   slot:v.info.sz&&v.info.sz.slot,target:v.info.target,output:v.info.mode},stats);
   ctx.log.info('LOGOLAB_DISPLAY '+JSON.stringify(entry));
   history.push(entry);if(history.length>20)history.shift();
   try{
@@ -58,24 +60,26 @@ function graphics(ctx,edit){
   return Promise.all([
    ui.text('MODE','BMW RHMI / PNG    |    '+ctx.spec.version),
    ui.text('PNG_STATUS','PNG    '+stats.uploads+' OK    /    '+stats.failures+' ERR    /    '+stats.ms+' ms'),
-   ui.text('PANEL_STATUS','PANEL    '+slot+'    /    RHMI actions    '+stats.actions),
+   ui.text('PANEL_STATUS',(v.info.target||'—').toUpperCase()+'    '+slot+'    /    '+v.info.mode),
    ui.text('LAST_ERROR',stats.error?'Error    '+stats.error.slice(0,90):'OK')
   ]);
  }
  function key(v){
   return JSON.stringify([current,v.positioning,v.item.id,v.group,v.enabled,v.dirty,v.step,v.warning,v.moving,
-   v.info.sz,v.info.mode,v.pos.x,v.pos.y]);
+   v.slot,v.info.target,v.info.sz,v.info.mode,v.pos.x,v.pos.y]);
  }
  async function draw(){
   scheduled=null;
   if(!focused()||busy)return;
   const name=current,stamp=epoch,v=edit.view(),id=key(v);
   if(lastKey===id&&(name!=='MAIN'||barMode===v.positioning))return;
-  if(!['MAIN','DIAG'].includes(name))return;
+  if(!['MAIN','DIAG','SLOTS'].includes(name))return;
   busy=true;
   const start=Date.now();
   try{
    if(name==='DIAG')await diagnostic(v);
+   else if(name==='SLOTS')await ui.text('SLOT_STATUS','Выбрано — '+(v.slot==='auto'?'Авто':'0x'+v.slot)+
+    (v.moving?'   /   Настройка на стоянке':v.enabled?'   /   '+v.info.mode:'   /   Показ выключен'));
    else{
     if(barMode!==v.positioning){
      await setBar(v.positioning);
@@ -138,6 +142,11 @@ function graphics(ctx,edit){
  main('SERIES_OPEN',()=>navigate('SERIES'));
  main('LOGO_OPEN',v=>navigate('LOGOS_'+v.group));
  main('DIAG_OPEN',()=>navigate('DIAG'));
+ main('SLOT_OPEN',()=>navigate('SLOTS'));
+ for(const mode of ['auto','105','103']){
+  bind('SLOTS','SLOT_'+mode.toUpperCase(),()=>{edit.apply('slot-'+mode);return navigate('MAIN');});
+ }
+ bind('SLOTS','SLOT_BACK',()=>navigate('MAIN'));
  main('SAVE',()=>edit.apply('save'));
  main('UNDO',v=>edit.apply(v.positioning?'back':'undo'));
  main('TOGGLE',()=>edit.apply('toggle'));

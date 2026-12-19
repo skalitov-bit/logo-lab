@@ -4,15 +4,15 @@
     {
       "id": "speedcam-cluster",
       "kind": "tool",
-      "version": "0.1.1",
+      "version": "0.1.2",
       "title": "SpeedCAM Cluster Service",
-      "description": "Manages SpeedCAM PANEL slots 0x105 and 0x103 without taking over BMW content.",
+      "description": "Logo Lab and SpeedCAM can select 0x105 or 0x103 independently. The logo and banner share one output when the slots match.",
       "author": "skalitov-bit",
       "artifact": {
-        "name": "speedcam-cluster@0.1.1.tgz",
-        "size": 4118,
-        "sha256": "80992ed2c103611997236312a191cf511155f543872ae9c001047d0d9d6dfd5c",
-        "url": "https://github.com/skalitov-bit/bmwcaminfo/releases/download/aurelm_speed_camera_warning%400.9.122/speedcam-cluster%400.1.1.tgz"
+        "name": "speedcam-cluster@0.1.2.tgz",
+        "size": 4887,
+        "sha256": "c8f2bb67c12354c82345df3c9167678566fa6bef4e904ccbda1937a42a82ec86",
+        "url": "https://github.com/skalitov-bit/logo-lab/releases/download/speedcam_logo_lab%400.1.14/speedcam-cluster%400.1.2.tgz"
       },
       "requires": {
         "mgu-deploy": "0.7.0",
@@ -25,13 +25,13 @@
       ],
       "texts": {
         "ru": {
-          "description": "Управляет слотами 0x105 и 0x103 приборки без вытеснения штатного содержимого BMW."
+          "description": "Раздельный выбор слотов 0x105 и 0x103 для Logo Lab и SpeedCAM. При совпадении слота эмблема и баннер используют общий выход."
         },
         "en": {
-          "description": "Manages SpeedCAM PANEL slots 0x105 and 0x103 without taking over BMW content."
+          "description": "Logo Lab and SpeedCAM can select 0x105 or 0x103 independently. The logo and banner share one output when the slots match."
         },
         "de": {
-          "description": "Steuert die Slots 0x105 und 0x103 im Kombiinstrument, ohne BMW-Inhalte zu verdrängen."
+          "description": "Logo Lab und SpeedCAM können 0x105 oder 0x103 unabhängig wählen. Bei gleichem Slot nutzen Logo und Banner einen gemeinsamen Ausgang."
         }
       }
     }

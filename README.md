@@ -1,16 +1,18 @@
 # Logo Lab for BMW iDrive 7
 
-Choose from 70 instrument cluster logos and fine-tune the position of each one using iDrive or the touchscreen. Logo Lab works alongside SpeedCAM and can also run on its own.
+Choose from 72 instrument cluster logos and fine-tune the position of each one using iDrive or the touchscreen. Logo Lab works alongside SpeedCAM and can also run on its own.
 
 [Latest release](https://github.com/skalitov-bit/logo-lab/releases/latest) · [MGU Store catalog](https://github.com/skalitov-bit/logo-lab/releases/tag/catalog) · [Русская инструкция](README_RU.txt)
 
-![Logo Lab menu](https://github.com/skalitov-bit/logo-lab/releases/download/speedcam_logo_lab%400.1.13/menu.png)
+![Logo Lab 0.1.14 menu preview with MANHART](https://github.com/skalitov-bit/logo-lab/releases/download/speedcam_logo_lab%400.1.14/rhmi-main.png)
+
+Version 0.1.14 adds X5 45E and MANHART. You can now choose the logo slot independently of the SpeedCAM banner.
 
 ## Install or update
 
 1. Add **skalitov-bit/logo-lab** as a GitHub source in MGU Store. If you installed an earlier version from **skalitov-bit/bmwcaminfo**, refresh both sources. Keep the SpeedCAM source if you use SpeedCAM.
 2. Make sure **robertnisipeanu/idrive-apps** and **robertnisipeanu/mgu-store** are available. Refresh the catalogs and select Logo Lab.
-3. The Store resolves cluster-render 0.5.7 or later and SpeedCAM Cluster Service 0.1.1 or later. A compatible service already installed for SpeedCAM can be reused. For a manual .mgu installation, install the dependencies separately.
+3. Logo Lab 0.1.14 requires cluster-render 0.5.7 or later and SpeedCAM Cluster Service 0.1.2 or later. For a manual .mgu installation, install the dependencies separately.
 
 ## Choose a logo
 
@@ -18,8 +20,10 @@ Park in P and make sure all vehicle warnings remain visible. Choose a series wit
 
 Use «Показ» to show or hide the logo. Each press saves the logo, position and visibility.
 
-The preview shows placement within the cluster outline. The displayed coordinates refer to the instrument cluster. Logo Lab reuses an active 0x105 or 0x103 slot and supports automatic selection when parked. Actual output depends on the vehicle and its configuration. Version 0.1.13 was bench tested with simulated MGU services. In-car testing is pending.
+Use «Слот» for automatic selection (0x105, then 0x103 if unavailable) or pin either slot. The selection is saved immediately. The applications share PANEL when both use the same slot. Otherwise Logo Lab uses SAIL. Changing the binding can briefly interrupt graphics while the renderer restarts. SpeedCAM 0.9.129 and 0.9.131 may report a slot as busy if the logo is already using it. While parked, turn off «Показ», wait for the slot to clear, select the slot in SpeedCAM and turn «Показ» on again. Simulated tests do not confirm that a vehicle accepts both scenes.
+
+![Slot selection in the simulated BMW interface](https://github.com/skalitov-bit/logo-lab/releases/download/speedcam_logo_lab%400.1.14/rhmi-slots.png)
 
 ## Project files
 
-The app directory contains the Logo Lab JavaScript modules and menu definition. The release packages also include the runtime, shared SpeedCAM modules and generated graphics resources. The catalog generator uses the shared Cluster Service package published by the SpeedCAM project. The cluster render client is by Robert Nisipeanu under MPL-2.0.
+The app directory contains the Logo Lab JavaScript modules and menu definition. The build includes the runtime, shared SpeedCAM modules and generated graphics resources. The catalog generator packages the shared Cluster Service from source if the base catalog is older. The cluster render client is by Robert Nisipeanu under MPL-2.0.

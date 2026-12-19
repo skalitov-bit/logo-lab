@@ -5,7 +5,7 @@ function editor(store,output,refresh){
  const item=()=>all.find(a=>a.id===draft.id);
  const size=()=>output.info().sz||{w:1920,h:720};
  function pos(){return position(item(),size().w,size().h,draft.places[draft.id]);}
- function update(){output.show(draft.enabled?item():null,pos());refresh();}
+ function update(){output.show(draft.enabled?item():null,pos(),draft.slot);refresh();}
  function reset(){
   beforePosition=null;draft=store.get();group=item().group;
   dirty=false;warning='';update();
@@ -20,6 +20,14 @@ function editor(store,output,refresh){
   if(!visible)return;
   // Keep the option to hide the logo while motion locks all other edits.
   if(moving&&!(key==='toggle'&&draft.enabled)){warning='Настройка на стоянке';refresh();return;}
+  if(['slot-auto','slot-105','slot-103'].includes(key)){
+   if(beforePosition)return;
+   const slot=key.slice(5);
+   // A route change must not commit an unrelated preview or position draft.
+   try{store.save(Object.assign(store.get(),{slot}));}
+   catch(e){warning='Ошибка записи';refresh();return;}
+   draft.slot=slot;warning='Слот сохранён';update();return;
+  }
   if(key==='toggle'){save(!draft.enabled);return;}
   if(key==='position'){
    if(beforePosition)return;
@@ -48,7 +56,7 @@ function editor(store,output,refresh){
   draft.places[draft.id]={dx:t.dx,y:t.y};edit();
  }
  reset();
- return {apply,view:()=>({positioning:!!beforePosition,item:item(),group,
+ return {apply,view:()=>({positioning:!!beforePosition,item:item(),group,slot:draft.slot||'auto',
   step,warning,enabled:draft.enabled,pos:pos(),size:size(),info:output.info(),dirty,moving}),
   visible(v){visible=v;if(!v)reset();else refresh();},
   motion(v){if(moving===v)return;moving=v;if(v)reset();refresh();}};

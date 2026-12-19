@@ -44,6 +44,7 @@ function prefs(dir){
  try{saved=JSON.parse(fs.readFileSync(file,'utf8'))||{};}catch(e){}
  const chosen=all.find(i=>i.id===saved.id);
  const state={id:(chosen||all[0]).id,enabled:!!chosen&&saved.enabled===true,places:{}};
+ state.slot=['105','103'].includes(saved.slot)?saved.slot:'auto';
  for(const item of all){
   const p=saved.places&&saved.places[item.id];
   if(p&&Number.isSafeInteger(p.dx)&&Number.isSafeInteger(p.y))state.places[item.id]={dx:p.dx,y:p.y};

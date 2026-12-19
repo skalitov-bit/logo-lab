@@ -6,7 +6,7 @@ function binding(text,value='slot105'){
  const id=value==='slot103'?0x103:0x105,routes={},rows=[];
  let duplicate=false,lists103=false;
  String(text||'').split(/\r?\n/).forEach(line=>{
-  const s=line.trim(),m=/^target (panel|hud): slot (0x[\da-f]+) scene (0x[\da-f]+) (\d+)x(\d+): (.*)$/i.exec(s);
+  const s=line.trim(),m=/^target (panel|hud|sail): slot (0x[\da-f]+) scene (0x[\da-f]+) (\d+)x(\d+): (.*)$/i.exec(s);
   if(m){
    const key=m[1].toLowerCase();
    if(routes[key])duplicate=true;
@@ -25,10 +25,16 @@ function binding(text,value='slot105'){
  const disabled=rows.length===1&&/^slot 0x[\da-f]+ status 0:\s*(none|empty|-)?$/i.test(rows[0]);
  const unavailable=!duplicate&&(!rows.length||disabled||!!slot&&entries.every(Boolean)&&!free);
  const conflict=duplicate||!!(panel&&hud&&panel.scene===hud.scene);
+ // A visible logo is not a free slot. Only the matching non-conflicting
+ // renderer scene can be folded back into PANEL by the shared service.
+ const sail=routes.sail;
+ const shared=!!(!duplicate&&slot&&panel&&hud&&sail&&sail.slot===id&&panel.slot!==id&&
+  sail.scene===(panel.slot===0x203?0x010004f1:0x010004f8)&&sail.scene!==hud.scene&&
+  sail.scene!==panel.scene&&entries.length&&entries.every(e=>e&&(!+e[3]||(+e[1]===sail.scene&&+e[2]===0))));
  // Legacy renderers can report just the target. A 103-only list must not
  // validate a stale PANEL assignment to an absent 105.
  const verified=!!(panel&&panel.slot===id&&panel.scene===0x010004f1&&hud&&!conflict&&
   (ours||(id===0x105&&!rows.length&&!lists103)));
- return {id,reported:!!slot,unavailable,panel,hud,free,conflict,verified};
+ return {id,reported:!!slot,unavailable,panel,hud,free,shared,conflict,verified};
 }
 module.exports={target,binding,custom,label};
